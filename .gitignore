@@ -68,6 +68,7 @@ Thumbs.db
 /wp-content/upgrade-temp-backup/
 /wp-content/languages/
 /wp-content/wflogs/
+/wp-content/jetpack-waf/
 /wp-content/ai1wm-backups/
 /wp-content/updraft/
 /wp-content/themes/*
