@@ -23,20 +23,14 @@ $header_category_counts = array_count_values(array_column(brewista_get_products(
 ?>
 <a class="skip-link screen-reader-text" href="#main-content">Chuyển đến nội dung chính</a>
 <header class="site-header">
-  <div class="hd-top">
-    <div class="wrap hd-top-in">
-      <div class="helpful-links-wrap" id="helpful-links-wrap">
-        <button type="button" class="helpful-links-trigger" id="helpful-links-trigger" aria-expanded="false" aria-controls="helpful-links-dropdown">
-          <span>Liên kết hữu ích</span>
-          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-        </button>
-        <div class="helpful-links-dropdown" id="helpful-links-dropdown">
-          <a href="<?php echo esc_url($about_url); ?>">Về chúng tôi</a>
-          <a href="<?php echo esc_url($blog_url); ?>">Blog cà phê</a>
-          <a href="<?php echo esc_url($addr_url); ?>">Địa chỉ &amp; Liên hệ</a>
-          <a href="<?php echo esc_url($track_url); ?>">Tra cứu đơn hàng</a>
-        </div>
-      </div>
+  <div class="hd-main">
+    <div class="wrap hd-main-in">
+      <?php if (has_custom_logo()) : the_custom_logo(); else : ?>
+        <a class="logo" href="<?php echo esc_url(home_url('/')); ?>">
+          <span class="logo-emblem" aria-hidden="true"><?php echo brewista_icon('cup'); ?></span>
+          <span><?php bloginfo('name'); ?></span>
+        </a>
+      <?php endif; ?>
 
       <div class="hd-top-search">
         <form role="search" method="get" class="header-search-form" action="<?php echo esc_url(home_url('/')); ?>">
@@ -48,7 +42,44 @@ $header_category_counts = array_count_values(array_column(brewista_get_products(
         </form>
       </div>
 
-      <div class="hd-utility">
+      <nav class="nav" id="primary-nav" aria-label="Menu chính">
+        <button type="button" class="icon-btn nav-drawer-close" id="nav-drawer-close" aria-label="Đóng menu điều hướng">
+          <?php echo brewista_icon('close'); ?>
+        </button>
+        <ul>
+          <li class="has-mega" data-mega="menu">
+            <a href="<?php echo esc_url($menu_url); ?>"<?php echo is_page('menu') ? ' aria-current="page"' : ''; ?> aria-expanded="false" aria-controls="mega-menu">Thực đơn</a>
+          </li>
+          <li class="has-mega" data-mega="shop">
+            <a href="<?php echo esc_url($shop_url); ?>"<?php echo (is_page('shop') || (function_exists('is_shop') && is_shop())) ? ' aria-current="page"' : ''; ?> aria-expanded="false" aria-controls="mega-shop">Cửa hàng tại nhà</a>
+          </li>
+          <li><a href="<?php echo esc_url($about_url); ?>"<?php echo is_page('about-us') ? ' aria-current="page"' : ''; ?>>Về chúng tôi</a></li>
+          <li><a href="<?php echo esc_url($blog_url); ?>"<?php echo (is_page('blog') || (is_home() && !is_front_page())) ? ' aria-current="page"' : ''; ?>>Blog</a></li>
+          <li><a href="<?php echo esc_url($track_url); ?>">Theo dõi đơn hàng</a></li>
+          <li class="nav-mobile-only">
+            <a href="<?php echo esc_url($account_url); ?>"><?php echo $logged_in ? 'Tài khoản của tôi' : 'Đăng nhập / Đăng ký'; ?></a>
+          </li>
+          <?php if ($is_owner) : ?>
+            <li class="nav-mobile-only">
+              <a href="<?php echo esc_url(add_query_arg('tab', 'owner', $account_url)); ?>">Quản lý Shop &amp; Blog</a>
+            </li>
+          <?php endif; ?>
+          <li class="nav-mobile-only">
+            <a href="<?php echo esc_url($addr_url); ?>">Địa chỉ &amp; Liên hệ</a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="icons">
+        <button type="button" class="icon-btn mobile-search-trigger" id="search-toggle" aria-label="Tìm kiếm" aria-expanded="false" aria-controls="header-search-panel">
+          <?php echo brewista_icon('search'); ?>
+        </button>
+
+        <a id="cart-trigger" class="icon-btn cart-trigger" href="<?php echo esc_url($cart_url); ?>" aria-label="Xem giỏ hàng">
+          <?php echo brewista_icon('cart'); ?>
+          <span class="cart-n" id="cart-count" style="display:none">0</span>
+        </a>
+
         <a class="hd-util-link" href="<?php echo esc_url($addr_url); ?>">
           <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
           <span>Cửa hàng</span>
@@ -89,58 +120,8 @@ $header_category_counts = array_count_values(array_column(brewista_get_products(
             <?php endif; ?>
           </div>
         </div>
-      </div>
-    </div>
-  </div>
 
-  <div class="hd-main">
-    <div class="wrap hd-main-in">
-      <button type="button" class="burger" aria-label="Mở menu điều hướng" aria-expanded="false" aria-controls="primary-nav"><span></span></button>
-
-      <?php if (has_custom_logo()) : the_custom_logo(); else : ?>
-        <a class="logo" href="<?php echo esc_url(home_url('/')); ?>">
-          <span class="logo-emblem" aria-hidden="true"><?php echo brewista_icon('cup'); ?></span>
-          <span><?php bloginfo('name'); ?></span>
-        </a>
-      <?php endif; ?>
-
-      <nav class="nav" id="primary-nav" aria-label="Menu chính">
-        <button type="button" class="icon-btn nav-drawer-close" id="nav-drawer-close" aria-label="Đóng menu điều hướng">
-          <?php echo brewista_icon('close'); ?>
-        </button>
-        <ul>
-          <li class="has-mega" data-mega="menu">
-            <a href="<?php echo esc_url($menu_url); ?>"<?php echo is_page('menu') ? ' aria-current="page"' : ''; ?> aria-expanded="false" aria-controls="mega-menu">Thực đơn</a>
-          </li>
-          <li class="has-mega" data-mega="shop">
-            <a href="<?php echo esc_url($shop_url); ?>"<?php echo (is_page('shop') || (function_exists('is_shop') && is_shop())) ? ' aria-current="page"' : ''; ?> aria-expanded="false" aria-controls="mega-shop">Cửa hàng tại nhà</a>
-          </li>
-          <li><a href="<?php echo esc_url($about_url); ?>"<?php echo is_page('about-us') ? ' aria-current="page"' : ''; ?>>Về chúng tôi</a></li>
-          <li><a href="<?php echo esc_url($blog_url); ?>"<?php echo (is_page('blog') || (is_home() && !is_front_page())) ? ' aria-current="page"' : ''; ?>>Blog</a></li>
-          <li><a href="<?php echo esc_url($track_url); ?>">Theo dõi đơn hàng</a></li>
-          <li class="nav-mobile-only">
-            <a href="<?php echo esc_url($account_url); ?>"><?php echo $logged_in ? 'Tài khoản của tôi' : 'Đăng nhập / Đăng ký'; ?></a>
-          </li>
-          <?php if ($is_owner) : ?>
-            <li class="nav-mobile-only">
-              <a href="<?php echo esc_url(add_query_arg('tab', 'owner', $account_url)); ?>">Quản lý Shop &amp; Blog</a>
-            </li>
-          <?php endif; ?>
-          <li class="nav-mobile-only">
-            <a href="<?php echo esc_url($addr_url); ?>">Địa chỉ &amp; Liên hệ</a>
-          </li>
-        </ul>
-      </nav>
-
-      <div class="icons">
-        <button type="button" class="icon-btn mobile-search-trigger" id="search-toggle" aria-label="Tìm kiếm" aria-expanded="false" aria-controls="header-search-panel">
-          <?php echo brewista_icon('search'); ?>
-        </button>
-
-        <a id="cart-trigger" class="icon-btn cart-trigger" href="<?php echo esc_url($cart_url); ?>" aria-label="Xem giỏ hàng">
-          <?php echo brewista_icon('cart'); ?>
-          <span class="cart-n" id="cart-count" style="display:none">0</span>
-        </a>
+        <button type="button" class="burger" aria-label="Mở menu điều hướng" aria-expanded="false" aria-controls="primary-nav"><span></span></button>
       </div>
     </div>
 
