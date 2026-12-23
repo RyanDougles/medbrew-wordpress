@@ -97,3 +97,54 @@ Tài liệu này giải thích **ngắn gọn, dễ hiểu** cách website **Med
 - **Đã làm gì:** Tích hợp thành công widget **MedBrew AI Barista** ngay góc dưới màn hình website thông qua plugin `MedBrew Toolkit & AI Barista` + `AI Provider for Google`. Khi khách hỏi về cà phê/cách pha, trình duyệt gửi yêu cầu về API nội bộ `/wp-json/medbrew/v1/chat` xử lý ở backend PHP (không bao giờ lộ API key ra trình duyệt) và trả câu trả lời tư vấn đúng sản phẩm của quán.
 - **Kiểm tra ở đâu:** Mở trang chủ `https://nguyenhuuthro.id.vn/`, bấm vào biểu tượng **MedBrew AI Barista** góc dưới bên phải và gõ thử *"Gợi ý cà phê pha phin đậm đà"*.
 - **Trả lời ngắn gọn:** *"Nhóm tích hợp Chatbot AI Barista qua plugin tùy biến, mọi yêu cầu đi qua REST API `/wp-json/medbrew/v1/chat` ở phía máy chủ PHP để bảo mật tuyệt đối API key và tư vấn đúng danh mục cà phê của MedBrew."*
+
+---
+
+## Phần bổ sung 1: Cải tiến trải nghiệm (Trình soạn thảo không hiện code & Giao diện Mobile)
+
+### 1. Trình soạn thảo bài viết trực quan cho Chủ cửa hàng (không hiện mã HTML)
+- **Trước khi sửa:** Ô *Nội dung bài viết* trong giao diện quản lý Blog hiển thị nguyên thẻ code HTML (`<p>`, `<strong>`, `<h2>`), khiến người quản lý cửa hàng không biết lập trình khó sử dụng.
+- **Sau khi sửa:** Nâng cấp plugin `MedBrew Toolkit` (v1.3.1) thay ô code thô bằng **Trình soạn thảo trực quan như Word** với thanh công cụ tiếng Việt (*Tiêu đề lớn, Tiêu đề nhỏ, Đoạn thường, B, I, Danh sách, Đánh số, Xóa định dạng*), có bộ lọc chống XSS và tự động lưu nội dung sạch vào WordPress.
+
+### 2. Tối ưu giao diện Điện thoại (Giữ nguyên 100% bản Máy tính)
+- Bổ sung CSS riêng gói hoàn toàn trong `@media (max-width: 768px)` qua WP Customizer: hết tràn thanh header/nút menu ☰, chia đều 3 cột menu nhanh, gỡ lớp phủ tối thừa trên Hero giúp chữ sắc nét. Giao diện máy tính (`> 768px`) không thay đổi 1 pixel nào.
+
+---
+
+## Phần bổ sung 2: Giải thích tất cả Plugin đã sử dụng & Tác dụng
+
+| STT | Tên Plugin | Tác dụng đơn giản, dễ hiểu |
+|---|---|---|
+| 1 | **MedBrew Toolkit & AI Barista (v1.3.1)** | Plugin riêng của nhóm: Chatbot AI Barista, nút Zalo/Facebook, form liên hệ `[medbrew_contact_form]`, kiểm tra mã giảm giá và Trình soạn thảo Blog trực quan (không hiện code). |
+| 2 | **WooCommerce (v11.4.1)** | Hệ thống bán hàng: quản lý sản phẩm, giỏ hàng, đơn hàng, mã giảm giá (`MEDBREW10`, `MEDBREW20K`) và 2 cách thanh toán (COD, Chuyển khoản ngân hàng). |
+| 3 | **WooCommerce PayPal Payments (v4.2.3)** | Mở rộng thêm cổng thanh toán quốc tế PayPal (chế độ thử nghiệm/Sandbox). |
+| 4 | **Yoast SEO (v29.1)** | Tự tạo `sitemap_index.xml`, quản lý `robots.txt`, tối ưu Tiêu đề & Meta Description (giúp SEO đạt 100/100). |
+| 5 | **LiteSpeed Cache (v7.9.5)** | Tăng tốc website bằng Page Cache & Browser Cache trên máy chủ LiteSpeed (tự loại trừ giỏ hàng/thanh toán). |
+| 6 | **Site Kit by Google (v1.194.0)** | Kết nối trực tiếp Google Search Console, Google Analytics (GA4) và PageSpeed Insights ngay trong WP Admin. |
+| 7 | **Limit Login Attempts Reloaded (v3.4.13)** | Chống dò mật khẩu: tự động chặn IP đăng nhập sai nhiều lần. |
+| 8 | **UpdraftPlus - Backup/Restore (v1.26.17)** | Sao lưu toàn bộ website (Database + Files) và khôi phục nhanh khi gặp sự cố. |
+| 9 | **Jetpack (v16.5.3)** | Bảo mật bổ trợ và theo dõi hoạt động website. |
+| 10 | **Google for WooCommerce (v3.14.0)** | Hỗ trợ đồng bộ sản phẩm WooCommerce với hệ sinh thái Google. |
+| 11 | **AI Provider for Google (v1.3.1)** | Kết nối an toàn giữa WordPress và dịch vụ AI của Google ở phía máy chủ. |
+| 12 | **MCP Adapter (v0.7.4)** | Hỗ trợ kết nối chuẩn với công cụ quản trị kỹ thuật. |
+| 13 | **Akismet Anti-spam (v5.7.2 — Đang tắt)** | Lọc bình luận rác mặc định của WordPress (đang tắt khi chưa cần dùng). |
+
+---
+
+## Phần bổ sung 3: Luồng Người dùng & Luồng Quản trị
+
+### 1. Luồng Người dùng (Khách hàng)
+1. **Truy cập & Khám phá:** Vào `https://nguyenhuuthro.id.vn/` (HTTPS) → xem Thực đơn, Cửa hàng (`/shop/`) hoặc dùng ô tìm kiếm.
+2. **Đọc Blog & Hỏi AI:** Đọc 20 bài viết pha chế (5 chuyên mục, có bài liên quan) → hỏi **Chatbot AI Barista** tư vấn loại cà phê hợp gu.
+3. **Thêm vào giỏ hàng:** Chọn hạt cà phê và thêm vào `/gio-hang/`.
+4. **Áp mã giảm giá:** Nhập `MEDBREW10` (giảm 10%) hoặc `MEDBREW20K` → hệ thống tự trừ tiền.
+5. **Thanh toán & Đặt hàng:** Chọn **COD** hoặc **Chuyển khoản VietQR** → xác nhận đơn.
+6. **Theo dõi & Liên hệ:** Tra cứu đơn hàng tại `/tai-khoan/`, gửi form liên hệ (`/dia-chi/`) hoặc nhắn Zalo/Facebook.
+
+### 2. Luồng Quản trị (Chủ cửa hàng & Admin)
+1. **Đăng nhập an toàn:** Vào `/wp-admin/` hoặc `/tai-khoan/` (được bảo vệ bởi Limit Login Attempts Reloaded).
+2. **Quản lý bán hàng:** Thêm/sửa sản phẩm, xử lý đơn hàng khách đặt, tạo/tắt mã giảm giá.
+3. **Đăng & Sửa Blog không cần code:** Soạn bài bằng **Trình soạn thảo trực quan như Word** (không thấy thẻ HTML).
+4. **SEO & Thống kê:** Cấu hình mô tả bài viết (Yoast SEO) và xem báo cáo lượt khách + index qua **Site Kit (GA4 + Search Console)**.
+5. **Tối ưu & Cập nhật:** Bấm **LiteSpeed Cache → Purge All** khi sửa web; cập nhật plugin chính hãng định kỳ.
+6. **Sao lưu & GitHub:** Chạy backup toàn bộ bằng **UpdraftPlus**; quét sạch mật khẩu và đẩy mã nguồn tùy biến lên GitHub.
