@@ -1,0 +1,71 @@
+name: MedBrew Safe CI/CD Deploy (Theme Brewista)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'wp-content/themes/brewista/**'
+  workflow_dispatch:
+
+jobs:
+  validate-and-deploy:
+    name: Kiểm tra cú pháp & Triển khai lên Hosting
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Tải mã nguồn từ GitHub
+        uses: actions/checkout@v4
+
+      - name: 2. Kiểm tra an toàn (chặn wp-config.php)
+        run: |
+          if [ -f "wp-config.php" ]; then
+            echo "LOI BAO MAT: Phat hien wp-config.php trong repo!"
+            exit 1
+          fi
+          echo "OK: Khong co wp-config.php trong repo."
+
+      - name: 3. Kiểm tra cú pháp PHP & JavaScript (chặn lỗi trắng trang)
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+
+      - name: 4. Chạy PHP Lint & Node Check
+        run: |
+          echo "Kiem tra tat ca file PHP trong theme brewista..."
+          find wp-content/themes/brewista -name '*.php' -print0 | xargs -0 -n1 php -l
+          echo "Kiem tra cu phap main.js..."
+          node --check wp-content/themes/brewista/assets/main.js
+
+      - name: 5. Kiểm tra cấu hình FTP Secrets
+        id: check_secrets
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          if [ -n "$FTP_SERVER" ] && [ -n "$FTP_USERNAME" ] && [ -n "$FTP_PASSWORD" ]; then
+            echo "ready=true" >> $GITHUB_OUTPUT
+          else
+            echo "ready=false" >> $GITHUB_OUTPUT
+            echo "::notice::Chua cau hinh du FTP_SERVER/FTP_USERNAME/FTP_PASSWORD trong GitHub Secrets. Bo qua buoc day len hosting."
+          fi
+
+      - name: 6. Đồng bộ an toàn theme brewista lên Hosting qua FTP
+        if: steps.check_secrets.outputs.ready == 'true'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          port: ${{ secrets.FTP_PORT || '21' }}
+          protocol: ftps
+          local-dir: ./wp-content/themes/brewista/
+          server-dir: ${{ secrets.FTP_THEME_DIR || '/domains/nguyenhuuthro.id.vn/public_html/wp-content/themes/brewista/' }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/tests/**
+            **/tools/**
+            **/*.md
