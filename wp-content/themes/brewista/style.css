@@ -773,3 +773,159 @@ main.page h1{margin-bottom:var(--sp-3);font-size:clamp(28px,3.6vw,40px);text-tra
   .qty-ctrl button{width:38px;height:38px}
   .toast-region{left:50%;right:auto;transform:translateX(-50%)}
 }
+
+
+/* ==========================================================================
+   MedBrew Specialty Roastery — Elegant & Lively Polish (Desktop + Mobile)
+   Thanh lịch, ấm áp, tinh tế, không màu mè nhưng ấn tượng
+   ========================================================================== */
+
+/* 1. Typography & Section Rhythm */
+body:not(.wp-admin) .section-band {
+  position: relative;
+  border-top: 1px solid rgba(199, 148, 69, 0.22);
+  border-bottom: 1px solid rgba(199, 148, 69, 0.22);
+}
+body:not(.wp-admin) .section-band h2::after {
+  content: "";
+  display: block;
+  width: 52px;
+  height: 2.5px;
+  margin: 10px auto 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, #c79445, transparent);
+}
+
+/* 2. Hero Specialty Roastery Depth */
+body:not(.wp-admin) .hero {
+  background: radial-gradient(circle at 12% 18%, rgba(199, 148, 69, 0.12), transparent 46%),
+              linear-gradient(180deg, #fbf4ec 0%, #f7ebde 100%);
+}
+body:not(.wp-admin) .hero-copy .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  letter-spacing: 0.12em;
+  color: #8b5a2b;
+  font-weight: 700;
+}
+body:not(.wp-admin) .hero-copy .eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 22px;
+  height: 2px;
+  background: #c79445;
+  border-radius: 2px;
+}
+body:not(.wp-admin) .hero-art {
+  box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.35);
+}
+
+/* 3. Elegant Buttons with Subtle Sheen */
+body:not(.wp-admin) .btn,
+body:not(.wp-admin) a.btn {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.24s ease,
+              background-color 0.22s ease,
+              border-color 0.22s ease,
+              color 0.22s ease;
+}
+body:not(.wp-admin) .btn::after,
+body:not(.wp-admin) a.btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.18), transparent);
+  transition: left 0.55s ease;
+  pointer-events: none;
+}
+body:not(.wp-admin) .btn:hover::after,
+body:not(.wp-admin) a.btn:hover::after {
+  left: 140%;
+}
+body:not(.wp-admin) .btn.outline {
+  border: 1.5px solid rgba(74, 42, 20, 0.45);
+  background: rgba(255, 255, 255, 0.65);
+}
+body:not(.wp-admin) .btn.outline:hover {
+  border-color: #4a2a14;
+  background: #4a2a14;
+  color: #faefe6;
+}
+
+/* 4. Product & Blog Cards: Lively Hover Lift + Soft Warm Shadow */
+body:not(.wp-admin) .card,
+body:not(.wp-admin) .col-card,
+body:not(.wp-admin) .blog-card {
+  border: 1px solid rgba(199, 148, 69, 0.24);
+  background: #fffcf9;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.32s ease,
+              border-color 0.28s ease;
+}
+body:not(.wp-admin) .card:hover,
+body:not(.wp-admin) .col-card:hover,
+body:not(.wp-admin) .blog-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(199, 148, 69, 0.62);
+  box-shadow: 0 14px 30px rgba(74, 42, 20, 0.12), 0 4px 10px rgba(199, 148, 69, 0.1);
+}
+body:not(.wp-admin) .card-media,
+body:not(.wp-admin) .pic,
+body:not(.wp-admin) .blog-thumb {
+  overflow: hidden;
+}
+body:not(.wp-admin) .card-media img,
+body:not(.wp-admin) .pic img,
+body:not(.wp-admin) .blog-thumb img {
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+body:not(.wp-admin) .card:hover .card-media img,
+body:not(.wp-admin) .card:hover .pic img,
+body:not(.wp-admin) .blog-card:hover .blog-thumb img {
+  transform: scale(1.045);
+}
+
+/* 5. Header & Sticky Polish */
+body:not(.wp-admin) .site-header {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+body:not(.wp-admin) .nav a {
+  position: relative;
+}
+@media (min-width: 1024px) {
+  body:not(.wp-admin) .nav a::after {
+    content: "";
+    position: absolute;
+    left: 10%;
+    right: 10%;
+    bottom: 6px;
+    height: 2px;
+    background: #c79445;
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 0.25s ease;
+  }
+  body:not(.wp-admin) .nav a:hover::after,
+  body:not(.wp-admin) .nav a[aria-current="page"]::after {
+    transform: scaleX(1);
+  }
+}
+
+/* 6. Respect Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  body:not(.wp-admin) .card,
+  body:not(.wp-admin) .col-card,
+  body:not(.wp-admin) .blog-card,
+  body:not(.wp-admin) .btn::after,
+  body:not(.wp-admin) .card-media img {
+    transition: none !important;
+    transform: none !important;
+  }
+}
