@@ -370,7 +370,7 @@ function brewista_products() {
  * Tự động thêm 3 dòng sản phẩm túi cà phê thủ công mới vào cửa hàng (chỉ chạy 1 lần duy nhất).
  */
 add_action('init', function () {
-    if (get_option('medbrew_seed_3_artisan_bags_v1')) {
+    if (get_option('medbrew_seed_3_artisan_bags_v2')) {
         return;
     }
     if (!post_type_exists('brewista_product')) {
@@ -418,10 +418,7 @@ add_action('init', function () {
             'posts_per_page' => 1,
             'fields'         => 'ids',
         ]);
-        if (!empty($existing)) {
-            continue;
-        }
-        $pid = wp_insert_post([
+        $pid = !empty($existing) ? (int) $existing[0] : wp_insert_post([
             'post_type'    => 'brewista_product',
             'post_status'  => 'publish',
             'post_title'   => $item['title'],
@@ -434,8 +431,10 @@ add_action('init', function () {
             update_post_meta($pid, '_brewista_weight', $item['weight']);
             update_post_meta($pid, '_brewista_notes', $item['notes']);
             update_post_meta($pid, '_brewista_image_url', $item['image']);
-            update_post_meta($pid, '_brewista_stock', 50);
+            update_post_meta($pid, '_brewista_stock', 'in');
+            update_post_meta($pid, '_brewista_stock_quantity', 50);
+            update_post_meta($pid, '_brewista_stock_revision', 1);
         }
     }
-    update_option('medbrew_seed_3_artisan_bags_v1', 1);
+    update_option('medbrew_seed_3_artisan_bags_v2', 1);
 }, 25);
