@@ -83,8 +83,18 @@ foreach ($collection_products as $prod) {
         </div>
         <div class="hero-art rise" style="--d:2">
           <div class="par">
-            <?php if (!empty($slide['image'])) : ?>
-              <img src="<?php echo esc_url($slide['image']); ?>" alt="<?php echo esc_attr(wp_strip_all_tags($slide['title'])); ?>">
+            <?php
+            $theme_uri = get_template_directory_uri();
+            $hero_img  = !empty($slide['image']) ? (string) $slide['image'] : '';
+            if ($hero_img === '') {
+                if ($idx === 0) {
+                    $hero_img = $theme_uri . '/assets/hero-phin.webp';
+                } elseif ($idx === 2) {
+                    $hero_img = $theme_uri . '/assets/menu-coldbrew.webp';
+                }
+            }
+            if ($hero_img !== '') : ?>
+              <img src="<?php echo esc_url($hero_img); ?>" alt="<?php echo esc_attr(wp_strip_all_tags($slide['title'])); ?>" width="960" height="720" <?php echo $idx === 0 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy" decoding="async"'; ?>>
             <?php else : ?>
               <?php echo brewista_art($art_type); ?>
             <?php endif; ?>
@@ -239,12 +249,14 @@ if (function_exists('brewista_section_band')) {
 <section class="wrap">
   <div class="cafe-orders-grid">
     <?php
+    $theme_uri = get_template_directory_uri();
     $cafe_cards = [
         [
             'title' => 'Espresso & Cà phê Máy',
             'desc'  => 'Cappuccino, Latte, Caramel Mocha pha từ hạt rang mới với lớp sữa đánh bọt mịn dày.',
             'url'   => $menu_url . '#espresso',
-            'cta'   => 'Xem Espresso',
+            'cta'   => 'Xem thực đơn →',
+            'img'   => content_url('/uploads/2026/12/cong-thuc-pha-ca-phe-latte-duong-nau-don-gian-ai-cung-lam-duoc-2-1.webp'),
             'art'   => 'cup',
             'color' => '#4A2A14',
         ],
@@ -252,7 +264,8 @@ if (function_exists('brewista_section_band')) {
             'title' => 'Cà phê Phin Truyền Thống',
             'desc'  => 'Cà phê Sữa Đá Sài Gòn, Bạc Xỉu và Cà phê Muối chiết xuất chậm đậm đà hương vị Việt.',
             'url'   => $menu_url . '#traditional',
-            'cta'   => 'Xem Cà phê Phin',
+            'cta'   => 'Xem thực đơn →',
+            'img'   => $theme_uri . '/assets/hero-phin.webp',
             'art'   => 'bag',
             'color' => '#6B3F1D',
         ],
@@ -260,7 +273,8 @@ if (function_exists('brewista_section_band')) {
             'title' => 'Cold Brew & Trà Bánh',
             'desc'  => 'Cold Brew ủ lạnh 18 giờ thanh mát, Pour Over V60 cùng trà trái cây và bánh nướng mỗi ngày.',
             'url'   => $menu_url . '#cold-brew',
-            'cta'   => 'Xem Cold Brew',
+            'cta'   => 'Xem thực đơn →',
+            'img'   => $theme_uri . '/assets/menu-coldbrew.webp',
             'art'   => 'glass',
             'color' => '#2E1709',
         ],
@@ -268,12 +282,16 @@ if (function_exists('brewista_section_band')) {
     foreach ($cafe_cards as $idx => $cc) : ?>
       <article class="cafe-order-card reveal" style="--d:<?php echo (int) $idx; ?>">
         <div class="cafe-order-media">
-          <?php echo brewista_art($cc['art'], $cc['color']); ?>
+          <?php if (!empty($cc['img'])) : ?>
+            <img src="<?php echo esc_url($cc['img']); ?>" alt="<?php echo esc_attr($cc['title']); ?>" width="720" height="540" loading="lazy" decoding="async">
+          <?php else : ?>
+            <?php echo brewista_art($cc['art'], $cc['color']); ?>
+          <?php endif; ?>
         </div>
         <div class="cafe-order-body">
           <h3><?php echo esc_html($cc['title']); ?></h3>
           <p><?php echo esc_html($cc['desc']); ?></p>
-          <a class="btn" href="<?php echo esc_url($cc['url']); ?>"><?php echo esc_html($cc['cta']); ?></a>
+          <a class="mb-text-link" href="<?php echo esc_url($cc['url']); ?>"><?php echo esc_html($cc['cta']); ?></a>
         </div>
       </article>
     <?php endforeach; ?>

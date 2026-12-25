@@ -776,155 +776,344 @@ main.page h1{margin-bottom:var(--sp-3);font-size:clamp(28px,3.6vw,40px);text-tra
 
 
 /* ==========================================================================
-   MedBrew Specialty Roastery — Elegant & Lively Polish (Desktop + Mobile)
-   Thanh lịch, ấm áp, tinh tế, không màu mè nhưng ấn tượng
+   MedBrew Artisanal Coffee House — Editorial Redesign (Mockup Spec)
+   Nền kem giấy #F8F2E8 / #EFE5D5 | Espresso #241914 | Serif Playfair Display
    ========================================================================== */
-
-/* 1. Typography & Section Rhythm */
-body:not(.wp-admin) .section-band {
-  position: relative;
-  border-top: 1px solid rgba(199, 148, 69, 0.22);
-  border-bottom: 1px solid rgba(199, 148, 69, 0.22);
+:root {
+  --bg-page: #F8F2E8;
+  --bg-band: #EFE5D5;
+  --bg-chrome: #241914;
+  --bg-white: #FCF9F4;
+  --text-light: #2A1F1A;
+  --text-dark: #F5EBE0;
+  --text-muted: #6E5A4F;
+  --accent-primary: #2B1D14;
+  --accent-primary-hover: #4A2E1D;
+  --accent-secondary: #9E7340;
+  --accent-secondary-hover: #7D582E;
+  --line: #DFD2C0;
+  --line-dark: rgba(245, 235, 224, 0.14);
+  --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-body: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --serif: var(--font-display);
+  --sans: var(--font-body);
+  --bg: var(--bg-page);
+  --cream: var(--bg-band);
+  --brown: var(--accent-primary);
+  --brown2: var(--accent-primary-hover);
+  --brown-dark: var(--bg-chrome);
 }
-body:not(.wp-admin) .section-band h2::after {
-  content: "";
-  display: block;
-  width: 52px;
-  height: 2.5px;
-  margin: 10px auto 0;
-  border-radius: 999px;
-  background: linear-gradient(90deg, transparent, #c79445, transparent);
+
+/* 1. Header & Footer — Deep Roasted Espresso */
+body:not(.wp-admin) .site-header {
+  background: #241914 !important;
+  border-bottom: 1px solid rgba(199, 148, 69, 0.35) !important;
+  box-shadow: 0 4px 18px rgba(24, 15, 10, 0.18);
+}
+body:not(.wp-admin) .site-header .logo {
+  font-family: var(--font-display);
+  letter-spacing: 0.08em;
+  color: #F5EBE0;
+}
+body:not(.wp-admin) .site-footer,
+body:not(.wp-admin) footer {
+  background: #241914;
+  color: #E6D9CC;
+  border-top: 2px solid rgba(199, 148, 69, 0.35);
 }
 
-/* 2. Hero Specialty Roastery Depth */
+/* 2. Hero Editorial Split (50/50 on Warm Cream Paper) */
 body:not(.wp-admin) .hero {
-  background: radial-gradient(circle at 12% 18%, rgba(199, 148, 69, 0.12), transparent 46%),
-              linear-gradient(180deg, #fbf4ec 0%, #f7ebde 100%);
+  background: #F8F2E8 !important;
+  border-bottom: 1px solid #DFD2C0;
+}
+body:not(.wp-admin) .hero-in {
+  grid-template-columns: 1.05fr 1fr;
+  min-height: 440px;
+  align-items: center;
+  gap: 32px;
+}
+body:not(.wp-admin) .hero-copy {
+  padding-block: 36px;
 }
 body:not(.wp-admin) .hero-copy .eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  letter-spacing: 0.12em;
-  color: #8b5a2b;
-  font-weight: 700;
+  gap: 10px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #9E7340;
+  margin-bottom: 12px;
 }
-body:not(.wp-admin) .hero-copy .eyebrow::before {
+body:not(.wp-admin) .hero-copy .eyebrow::before,
+body:not(.wp-admin) .hero-copy .eyebrow::after {
   content: "";
   display: inline-block;
-  width: 22px;
-  height: 2px;
-  background: #c79445;
-  border-radius: 2px;
+  width: 20px;
+  height: 1px;
+  background: #B88B54;
+}
+body:not(.wp-admin) .hero-copy h1,
+body:not(.wp-admin) .hero-copy .hero-slide-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(32px, 3.8vw, 48px);
+  line-height: 1.18;
+  color: #241914;
+  letter-spacing: -0.01em;
+  margin-bottom: 16px;
+}
+body:not(.wp-admin) .hero-copy .lead {
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: #5C4A40;
+  margin-bottom: 24px;
 }
 body:not(.wp-admin) .hero-art {
-  box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.35);
+  background: transparent !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+}
+body:not(.wp-admin) .hero-art .par {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+}
+body:not(.wp-admin) .hero-art img {
+  width: 100% !important;
+  height: 410px !important;
+  max-height: 440px !important;
+  object-fit: cover !important;
+  border-radius: 10px !important;
+  box-shadow: 0 14px 34px rgba(36, 25, 20, 0.14);
+  animation: none !important;
 }
 
-/* 3. Elegant Buttons with Subtle Sheen */
+/* 3. Buttons — Refined Espresso & Warm Outline */
 body:not(.wp-admin) .btn,
 body:not(.wp-admin) a.btn {
-  position: relative;
-  overflow: hidden;
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 0.24s ease,
-              background-color 0.22s ease,
-              border-color 0.22s ease,
-              color 0.22s ease;
+  background: #241914;
+  color: #FAF4EC;
+  border-radius: 6px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  min-height: 44px;
+  padding: 10px 22px;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease, color 0.22s ease;
 }
-body:not(.wp-admin) .btn::after,
-body:not(.wp-admin) a.btn::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: -120%;
-  width: 60%;
-  height: 100%;
-  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.18), transparent);
-  transition: left 0.55s ease;
-  pointer-events: none;
+body:not(.wp-admin) .btn:hover,
+body:not(.wp-admin) a.btn:hover {
+  background: #4A2E1D;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(36, 25, 20, 0.18);
 }
-body:not(.wp-admin) .btn:hover::after,
-body:not(.wp-admin) a.btn:hover::after {
-  left: 140%;
+body:not(.wp-admin) .btn.outline,
+body:not(.wp-admin) a.btn.outline {
+  background: transparent;
+  color: #2A1F1A;
+  border: 1px solid #8E7664;
 }
-body:not(.wp-admin) .btn.outline {
-  border: 1.5px solid rgba(74, 42, 20, 0.45);
-  background: rgba(255, 255, 255, 0.65);
-}
-body:not(.wp-admin) .btn.outline:hover {
-  border-color: #4a2a14;
-  background: #4a2a14;
-  color: #faefe6;
+body:not(.wp-admin) .btn.outline:hover,
+body:not(.wp-admin) a.btn.outline:hover {
+  background: #241914;
+  color: #FAF4EC;
+  border-color: #241914;
 }
 
-/* 4. Product & Blog Cards: Lively Hover Lift + Soft Warm Shadow */
+/* 4. Editorial Section Bands with Gold Flourish */
+body:not(.wp-admin) .section-band {
+  background: #EFE5D5 !important;
+  border-top: 1px solid #DFD2C0;
+  border-bottom: 1px solid #DFD2C0;
+  padding-block: 30px;
+}
+body:not(.wp-admin) .section-band .eyebrow {
+  font-size: 11.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #9E7340;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+body:not(.wp-admin) .section-band h2,
+body:not(.wp-admin) .sec-hd h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: #241914;
+  letter-spacing: 0.01em;
+}
+body:not(.wp-admin) .section-band h2::after {
+  content: "✦";
+  display: block;
+  font-size: 12px;
+  color: #B88B54;
+  margin-top: 8px;
+  letter-spacing: 0;
+  background: none;
+  width: auto;
+  height: auto;
+}
+body:not(.wp-admin) .section-band-watermark {
+  opacity: 0.06;
+}
+
+/* 5. Cards: Clean Warm Cream Paper (#FCF9F4) + Crisp Hairline Border */
+body:not(.wp-admin) .home-promo-card,
+body:not(.wp-admin) .cafe-order-card,
 body:not(.wp-admin) .card,
-body:not(.wp-admin) .col-card,
 body:not(.wp-admin) .blog-card {
-  border: 1px solid rgba(199, 148, 69, 0.24);
-  background: #fffcf9;
-  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 0.32s ease,
-              border-color 0.28s ease;
+  background: #FCF9F4 !important;
+  border: 1px solid #DFD2C0 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 3px 12px rgba(36, 25, 20, 0.04);
+  overflow: hidden;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.28s ease,
+              border-color 0.24s ease;
 }
+body:not(.wp-admin) .home-promo-card:hover,
+body:not(.wp-admin) .cafe-order-card:hover,
 body:not(.wp-admin) .card:hover,
-body:not(.wp-admin) .col-card:hover,
 body:not(.wp-admin) .blog-card:hover {
-  transform: translateY(-5px);
-  border-color: rgba(199, 148, 69, 0.62);
-  box-shadow: 0 14px 30px rgba(74, 42, 20, 0.12), 0 4px 10px rgba(199, 148, 69, 0.1);
+  transform: translateY(-4px);
+  border-color: #B88B54 !important;
+  box-shadow: 0 14px 28px rgba(36, 25, 20, 0.1);
 }
-body:not(.wp-admin) .card-media,
-body:not(.wp-admin) .pic,
-body:not(.wp-admin) .blog-thumb {
+body:not(.wp-admin) .home-promo-media,
+body:not(.wp-admin) .cafe-order-media {
+  padding: 12px 12px 0;
+  background: transparent !important;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
 }
-body:not(.wp-admin) .card-media img,
-body:not(.wp-admin) .pic img,
-body:not(.wp-admin) .blog-thumb img {
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+body:not(.wp-admin) .home-promo-media img,
+body:not(.wp-admin) .cafe-order-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
+body:not(.wp-admin) .home-promo-card:hover .home-promo-media img,
+body:not(.wp-admin) .cafe-order-card:hover .cafe-order-media img,
 body:not(.wp-admin) .card:hover .card-media img,
-body:not(.wp-admin) .card:hover .pic img,
 body:not(.wp-admin) .blog-card:hover .blog-thumb img {
-  transform: scale(1.045);
+  transform: scale(1.04);
+}
+body:not(.wp-admin) .home-promo-body,
+body:not(.wp-admin) .cafe-order-body {
+  padding: 18px 20px 22px;
+  text-align: left;
+}
+body:not(.wp-admin) .home-promo-body h3,
+body:not(.wp-admin) .cafe-order-body h3,
+body:not(.wp-admin) .card h3,
+body:not(.wp-admin) .blog-card h3 {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 700;
+  color: #241914;
+  margin-bottom: 8px;
+}
+body:not(.wp-admin) .home-promo-body p,
+body:not(.wp-admin) .cafe-order-body p {
+  font-size: 14px;
+  line-height: 1.55;
+  color: #6E5A4F;
+  margin-bottom: 14px;
+}
+body:not(.wp-admin) .mb-text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #9E7340;
+  transition: color 0.2s ease, gap 0.2s ease;
+}
+body:not(.wp-admin) .mb-text-link:hover {
+  color: #241914;
+  gap: 10px;
+}
+body:not(.wp-admin) .card .price {
+  color: #9E7340;
+  font-weight: 700;
+}
+body:not(.wp-admin) .card .badge-cat {
+  color: #8A7160;
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
 }
 
-/* 5. Header & Sticky Polish */
-body:not(.wp-admin) .site-header {
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+/* 6. Trust Strip (4 Commitments with Vertical Dividers) */
+body:not(.wp-admin) .feat {
+  background: #FCF9F4;
+  border-top: 1px solid #DFD2C0;
+  border-bottom: 1px solid #DFD2C0;
+  border-radius: 10px;
+  padding: 22px 16px;
 }
-body:not(.wp-admin) .nav a {
-  position: relative;
+body:not(.wp-admin) .feat svg {
+  color: #9E7340;
 }
-@media (min-width: 1024px) {
-  body:not(.wp-admin) .nav a::after {
-    content: "";
-    position: absolute;
-    left: 10%;
-    right: 10%;
-    bottom: 6px;
-    height: 2px;
-    background: #c79445;
-    transform: scaleX(0);
-    transform-origin: center;
-    transition: transform 0.25s ease;
-  }
-  body:not(.wp-admin) .nav a:hover::after,
-  body:not(.wp-admin) .nav a[aria-current="page"]::after {
-    transform: scaleX(1);
+@media (min-width: 769px) {
+  body:not(.wp-admin) .feat > div:not(:last-child) {
+    border-right: 1px solid #E8DDD0;
+    padding-right: 16px;
   }
 }
 
-/* 6. Respect Reduced Motion */
+/* 7. Newsletter Box (#EFE5D5) */
+body:not(.wp-admin) .news {
+  background: #EFE5D5 !important;
+  border: 1px solid #DFD2C0 !important;
+  border-radius: 12px !important;
+  color: #241914 !important;
+}
+body:not(.wp-admin) .news b {
+  font-family: var(--font-display);
+  font-size: 20px;
+  color: #241914;
+}
+body:not(.wp-admin) .news small {
+  color: #6E5A4F;
+}
+body:not(.wp-admin) .news input[type="email"] {
+  background: #FFFFFF;
+  border: 1px solid #D4C3AE;
+  color: #2A1F1A;
+}
+
+/* 8. Mobile Responsive Harmony */
+@media (max-width: 768px) {
+  body:not(.wp-admin) .hero-in {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    min-height: auto;
+  }
+  body:not(.wp-admin) .hero-copy {
+    padding-block: 8px 4px;
+  }
+  body:not(.wp-admin) .hero-art img {
+    height: 240px !important;
+    max-height: 260px !important;
+  }
+}
+
+/* 9. Respect Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
+  body:not(.wp-admin) .home-promo-card,
+  body:not(.wp-admin) .cafe-order-card,
   body:not(.wp-admin) .card,
-  body:not(.wp-admin) .col-card,
   body:not(.wp-admin) .blog-card,
-  body:not(.wp-admin) .btn::after,
-  body:not(.wp-admin) .card-media img {
+  body:not(.wp-admin) img {
     transition: none !important;
     transform: none !important;
   }

@@ -160,7 +160,7 @@ function brewista_script_data() {
 add_action('wp_enqueue_scripts', function () {
     $css_v = brewista_asset_version('style.css');
     $js_v  = brewista_asset_version('assets/main.js');
-    wp_enqueue_style('brewista-fonts', 'https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap', [], null);
+    wp_enqueue_style('brewista-fonts', 'https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap', [], null);
     wp_enqueue_style('brewista', get_stylesheet_uri(), ['brewista-fonts'], $css_v);
     wp_enqueue_script('brewista', get_template_directory_uri() . '/assets/main.js', [], $js_v, true);
     wp_localize_script('brewista', 'brewistaData', brewista_script_data());
