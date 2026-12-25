@@ -81,22 +81,24 @@ foreach ($collection_products as $prod) {
             </a>
           </div>
         </div>
-        <div class="hero-art rise" style="--d:2">
-          <div class="par">
-            <?php
-            $theme_uri = get_template_directory_uri();
-            $hero_img  = !empty($slide['image']) ? (string) $slide['image'] : '';
-            if ($hero_img === '') {
-                if ($idx === 0) {
-                    $hero_img = $theme_uri . '/assets/hero-phin.webp';
-                } elseif ($idx === 2) {
-                    $hero_img = $theme_uri . '/assets/menu-coldbrew.webp';
-                }
+        <?php
+        $theme_uri = get_template_directory_uri();
+        $hero_img  = !empty($slide['image']) ? (string) $slide['image'] : '';
+        if ($hero_img === '') {
+            if ($idx === 0) {
+                $hero_img = $theme_uri . '/assets/hero-phin.webp';
+            } elseif ($idx === 2) {
+                $hero_img = $theme_uri . '/assets/menu-coldbrew.webp';
             }
-            if ($hero_img !== '') : ?>
+        }
+        $is_cup_slide = ($hero_img === '' && $idx === 1);
+        ?>
+        <div class="hero-art rise<?php echo $is_cup_slide ? ' hero-art--cup' : ' hero-art--photo'; ?>" style="--d:2">
+          <div class="par">
+            <?php if ($hero_img !== '') : ?>
               <img src="<?php echo esc_url($hero_img); ?>" alt="<?php echo esc_attr(wp_strip_all_tags($slide['title'])); ?>" width="960" height="720" <?php echo $idx === 0 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy" decoding="async"'; ?>>
             <?php else : ?>
-              <?php echo brewista_art($art_type); ?>
+              <?php echo brewista_art($is_cup_slide ? 'cup' : $art_type); ?>
             <?php endif; ?>
           </div>
         </div>

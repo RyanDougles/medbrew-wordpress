@@ -822,22 +822,27 @@ body:not(.wp-admin) footer {
   border-top: 2px solid rgba(199, 148, 69, 0.35);
 }
 
-/* 2. Hero Editorial Split (50/50 on Warm Cream Paper — ZERO dark strip behind photo) */
+/* 2. Hero Editorial Split — Full-Bleed Right Photo & Animated Espresso Cup Slide */
 body:not(.wp-admin) .hero {
   background: #F8F2E8 !important;
   border-bottom: 1px solid #DFD2C0;
 }
 body:not(.wp-admin) .hero-slide {
+  position: relative;
   background: #F8F2E8 !important;
+  overflow: hidden;
 }
 body:not(.wp-admin) .hero-in {
-  grid-template-columns: 1fr 1.15fr;
-  min-height: 440px;
+  grid-template-columns: 1fr;
+  min-height: 460px;
   align-items: center;
-  gap: 36px;
+  gap: 0;
 }
 body:not(.wp-admin) .hero-copy {
-  padding-block: 36px;
+  padding-block: 44px;
+  max-width: 48%;
+  position: relative;
+  z-index: 2;
 }
 body:not(.wp-admin) .hero-copy .eyebrow {
   display: inline-flex;
@@ -875,28 +880,68 @@ body:not(.wp-admin) .hero-copy .lead {
   color: #5C4A40;
   margin-bottom: 24px;
 }
-body:not(.wp-admin) .hero-art {
-  background: transparent !important;
-  padding: 0 !important;
-  box-shadow: none !important;
-  align-self: stretch;
-  display: flex;
-  align-items: center;
+
+/* Desktop: Right panel fills the entire right half edge-to-edge (top, bottom, right) */
+@media (min-width: 769px) {
+  body:not(.wp-admin) .hero-art {
+    position: absolute !important;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 48%;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
 }
 body:not(.wp-admin) .hero-art .par {
   width: 100%;
   height: 100%;
   display: flex;
   align-items: center;
+  justify-content: center;
 }
-body:not(.wp-admin) .hero-art img {
+body:not(.wp-admin) .hero-art--photo {
+  background: #E8DCCB !important;
+}
+body:not(.wp-admin) .hero-art--photo img {
   width: 100% !important;
-  height: 410px !important;
-  max-height: 440px !important;
+  height: 100% !important;
+  max-height: none !important;
   object-fit: cover !important;
-  border-radius: 10px !important;
-  box-shadow: 0 14px 34px rgba(36, 25, 20, 0.14);
+  border-radius: 0 !important;
+  box-shadow: none !important;
   animation: none !important;
+}
+
+/* Slide 2: Animated MedBrew Coffee Cup on Warm Roasted Espresso Backdrop */
+body:not(.wp-admin) .hero-art--cup {
+  background: radial-gradient(circle at 50% 48%, rgba(199, 148, 69, 0.24) 0%, rgba(74, 42, 20, 0.45) 45%, #231610 100%) !important;
+  padding: 28px !important;
+}
+body:not(.wp-admin) .hero-art--cup .art-cup {
+  width: min(390px, 84%) !important;
+  max-height: 360px !important;
+  height: auto !important;
+  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.35));
+  animation: mbCupFloat 4.8s ease-in-out infinite !important;
+}
+body:not(.wp-admin) .hero-art--cup .art-cup g path,
+body:not(.wp-admin) .hero-art--cup .art-cup g {
+  animation: mbSteamRise 3.2s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+@keyframes mbCupFloat {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-10px) rotate(-0.8deg); }
+}
+@keyframes mbSteamRise {
+  0%, 100% { opacity: 0.45; transform: translateY(2px) scaleY(0.96); }
+  50% { opacity: 0.9; transform: translateY(-5px) scaleY(1.05); }
 }
 
 /* 3. Buttons — Refined Espresso & Warm Outline */
@@ -1103,10 +1148,21 @@ body:not(.wp-admin) .news input[type="email"] {
   }
   body:not(.wp-admin) .hero-copy {
     padding-block: 8px 4px;
+    max-width: 100% !important;
   }
-  body:not(.wp-admin) .hero-art img {
+  body:not(.wp-admin) .hero-art {
+    position: static !important;
+    width: 100% !important;
+    border-radius: 12px !important;
+  }
+  body:not(.wp-admin) .hero-art--photo img {
     height: 240px !important;
     max-height: 260px !important;
+    border-radius: 12px !important;
+  }
+  body:not(.wp-admin) .hero-art--cup {
+    padding: 20px !important;
+    border-radius: 12px !important;
   }
 }
 
