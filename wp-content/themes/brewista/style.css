@@ -918,9 +918,9 @@ body:not(.wp-admin) .hero-art--photo img {
   animation: none !important;
 }
 
-/* Slide 2: Animated MedBrew Coffee Cup on Warm Roasted Espresso Backdrop */
+/* Slide 2: Animated MedBrew Coffee Cup on Deep Black Backdrop */
 body:not(.wp-admin) .hero-art--cup {
-  background: radial-gradient(circle at 50% 48%, rgba(199, 148, 69, 0.24) 0%, rgba(74, 42, 20, 0.45) 45%, #231610 100%) !important;
+  background: #1E1E1E !important;
   padding: 28px !important;
 }
 body:not(.wp-admin) .hero-art--cup .art-cup {
