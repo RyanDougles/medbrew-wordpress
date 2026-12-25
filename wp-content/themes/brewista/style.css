@@ -822,16 +822,19 @@ body:not(.wp-admin) footer {
   border-top: 2px solid rgba(199, 148, 69, 0.35);
 }
 
-/* 2. Hero Editorial Split (50/50 on Warm Cream Paper) */
+/* 2. Hero Editorial Split (50/50 on Warm Cream Paper — ZERO dark strip behind photo) */
 body:not(.wp-admin) .hero {
   background: #F8F2E8 !important;
   border-bottom: 1px solid #DFD2C0;
 }
+body:not(.wp-admin) .hero-slide {
+  background: #F8F2E8 !important;
+}
 body:not(.wp-admin) .hero-in {
-  grid-template-columns: 1.05fr 1fr;
+  grid-template-columns: 1fr 1.15fr;
   min-height: 440px;
   align-items: center;
-  gap: 32px;
+  gap: 36px;
 }
 body:not(.wp-admin) .hero-copy {
   padding-block: 36px;

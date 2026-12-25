@@ -364,3 +364,78 @@ function brewista_art($n, $c = '#2a2522') {
 function brewista_products() {
     return brewista_get_products(8);
 }
+
+
+/**
+ * Tự động thêm 3 dòng sản phẩm túi cà phê thủ công mới vào cửa hàng (chỉ chạy 1 lần duy nhất).
+ */
+add_action('init', function () {
+    if (get_option('medbrew_seed_3_artisan_bags_v1')) {
+        return;
+    }
+    if (!post_type_exists('brewista_product')) {
+        return;
+    }
+    $theme_uri = get_template_directory_uri();
+    $new_items = [
+        [
+            'title'    => 'Arabica Cầu Đất (Mẻ Rang Thủ Công)',
+            'content'  => 'Vùng cao Lâm Đồng · Độ cao 1600m. Hạt cà phê rang mộc nguyên bản với hương hoa quả, chocolate và hậu vị thanh tao.',
+            'price'    => 165000,
+            'category' => 'arabica',
+            'roast'    => 'light',
+            'weight'   => '250g',
+            'notes'    => 'Hương hoa quả, Chocolate, Hậu vị thanh',
+            'image'    => $theme_uri . '/assets/prod-arabica-caudat.webp',
+        ],
+        [
+            'title'    => 'Robusta & Phin Việt (Gu Truyền Thống)',
+            'content'  => 'Gu truyền thống đậm đà. Rang mộc mộc mạc, đậm đà cùng hương khói nhẹ chuẩn vị cà phê phin Việt.',
+            'price'    => 145000,
+            'category' => 'robusta',
+            'roast'    => 'dark',
+            'weight'   => '250g',
+            'notes'    => 'Rang mộc mộc mạc, Đậm đà, Hương khói nhẹ',
+            'image'    => $theme_uri . '/assets/prod-robusta-phinviet.webp',
+        ],
+        [
+            'title'    => 'Gu Đậm — Batch No. 04 (Rang Củi Thủ Công)',
+            'content'  => 'Robusta Rang Đậm dành riêng cho Phin & Espresso. Đắng đượm, đậm đà và hậu ngọt kéo dài.',
+            'price'    => 155000,
+            'category' => 'blend',
+            'roast'    => 'dark',
+            'weight'   => '250g',
+            'notes'    => 'Đắng đượm, Đậm đà, Hậu ngọt kéo dài',
+            'image'    => $theme_uri . '/assets/prod-gu-dam.webp',
+        ],
+    ];
+
+    foreach ($new_items as $item) {
+        $existing = get_posts([
+            'post_type'      => 'brewista_product',
+            'title'          => $item['title'],
+            'post_status'    => 'any',
+            'posts_per_page' => 1,
+            'fields'         => 'ids',
+        ]);
+        if (!empty($existing)) {
+            continue;
+        }
+        $pid = wp_insert_post([
+            'post_type'    => 'brewista_product',
+            'post_status'  => 'publish',
+            'post_title'   => $item['title'],
+            'post_content' => $item['content'],
+        ]);
+        if ($pid && !is_wp_error($pid)) {
+            update_post_meta($pid, '_brewista_price', $item['price']);
+            update_post_meta($pid, '_brewista_category', $item['category']);
+            update_post_meta($pid, '_brewista_roast', $item['roast']);
+            update_post_meta($pid, '_brewista_weight', $item['weight']);
+            update_post_meta($pid, '_brewista_notes', $item['notes']);
+            update_post_meta($pid, '_brewista_image_url', $item['image']);
+            update_post_meta($pid, '_brewista_stock', 50);
+        }
+    }
+    update_option('medbrew_seed_3_artisan_bags_v1', 1);
+}, 25);

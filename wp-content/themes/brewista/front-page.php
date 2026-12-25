@@ -133,43 +133,38 @@ if (function_exists('brewista_section_band')) {
 <section class="wrap">
   <div class="shop-home-grid">
     <?php
+    $theme_uri = get_template_directory_uri();
     $home_collections = [
         [
             'title' => 'Arabica Cầu Đất',
-            'desc'  => 'Hương hoa quả thanh tao, vị chua dịu cân bằng và hậu vị ngọt sâu cho Pour Over & Espresso.',
+            'desc'  => 'Vùng cao Lâm Đồng · Độ cao 1600m. Hương hoa quả, chocolate và hậu vị thanh tao cho Pour Over & Espresso.',
             'url'   => add_query_arg('cat', 'arabica', $shop_url),
             'cta'   => 'Mua Arabica',
-            'img'   => $cat_images['arabica'],
+            'img'   => $theme_uri . '/assets/prod-arabica-caudat.webp',
             'color' => '#4A2A14',
         ],
         [
             'title' => 'Robusta & Phin Việt',
-            'desc'  => 'Đậm đà bản sắc Việt Nam với lớp crema dày, hương socola đen và hạt dẻ rang thơm lừng.',
+            'desc'  => 'Gu truyền thống đậm đà, rang mộc mộc mạc cùng hương khói nhẹ chuẩn bản sắc cà phê phin Việt Nam.',
             'url'   => add_query_arg('cat', 'robusta', $shop_url),
             'cta'   => 'Mua Robusta',
-            'img'   => $cat_images['robusta'],
+            'img'   => $theme_uri . '/assets/prod-robusta-phinviet.webp',
             'color' => '#2A2522',
         ],
         [
-            'title' => 'Blend & Đặc sản',
-            'desc'  => 'Phối trộn cân bằng cho máy Espresso, Moka Pot và bộ quà tặng rang mộc thủ công.',
+            'title' => 'Gu Đậm · Rang Củi Thủ Công',
+            'desc'  => 'Robusta Rang Đậm cho Phin & Espresso (Batch No. 04) — đắng đượm, đậm đà và hậu ngọt kéo dài.',
             'url'   => add_query_arg('cat', 'blend', $shop_url),
-            'cta'   => 'Khám phá Blend',
-            'img'   => $cat_images['blend'],
+            'cta'   => 'Khám phá Gu Đậm',
+            'img'   => $theme_uri . '/assets/prod-gu-dam.webp',
             'color' => '#936B2C',
         ],
     ];
     foreach ($home_collections as $idx => $col) :
-        $collection_keys = ['arabica', 'robusta', 'blend'];
-        if (empty($collection_counts[$collection_keys[$idx]])) continue;
         ?>
       <article class="home-promo-card reveal" style="--d:<?php echo (int) $idx; ?>">
         <div class="home-promo-media">
-          <?php if ($col['img'] !== '') : ?>
-            <?php echo brewista_product_image($cat_products[$collection_keys[$idx]], 'medium_large', ['alt' => $col['title']]); ?>
-          <?php else : ?>
-            <?php echo brewista_art('bag', $col['color']); ?>
-          <?php endif; ?>
+          <img src="<?php echo esc_url($col['img']); ?>" alt="<?php echo esc_attr($col['title']); ?>" width="720" height="720" loading="lazy" decoding="async">
         </div>
         <div class="home-promo-body">
           <h3><?php echo esc_html($col['title']); ?></h3>
