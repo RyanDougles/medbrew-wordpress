@@ -442,54 +442,54 @@ add_action('init', function () {
 
 
 /**
- * Chuẩn hóa dữ liệu kho cho toàn bộ sản phẩm brewista_product (sửa lỗi _brewista_stock sai giá trị/trùng dòng).
+ * Chuẩn hóa trực tiếp trong wp_postmeta cho toàn bộ sản phẩm brewista_product (sửa dứt điểm lỗi kho).
  */
 add_action('init', function () {
-    if (get_option('medbrew_repair_inventory_meta_v1')) {
+    if (get_option('medbrew_repair_inventory_meta_v2')) {
         return;
     }
-    if (!post_type_exists('brewista_product')) {
+    global $wpdb;
+    $rows = $wpdb->get_results("SELECT ID, post_title FROM {$wpdb->posts} WHERE post_type = 'brewista_product' AND post_status != 'trash'", ARRAY_A);
+    if (empty($rows)) {
         return;
     }
-    $all_products = get_posts([
-        'post_type'      => 'brewista_product',
-        'post_status'    => 'any',
-        'posts_per_page' => -1,
-        'fields'         => 'ids',
-    ]);
-    foreach ($all_products as $pid) {
-        $pid = (int) $pid;
+    foreach ($rows as $row) {
+        $pid   = (int) $row['ID'];
+        $title = (string) $row['post_title'];
+        $is_robusta_phin = (strpos($title, 'Robusta') !== false && strpos($title, 'Phin') !== false);
 
-        // 1. _brewista_stock chỉ được phép là 'in' hoặc 'out' và chỉ có 1 dòng meta
-        $stock_vals = get_post_meta($pid, '_brewista_stock', false);
-        $stock_val  = (!empty($stock_vals) && in_array((string) $stock_vals[0], ['in', 'out'], true))
-            ? (string) $stock_vals[0]
-            : 'in';
-        if (count($stock_vals) !== 1 || (string) $stock_vals[0] !== $stock_val) {
-            delete_post_meta($pid, '_brewista_stock');
-            add_post_meta($pid, '_brewista_stock', $stock_val, true);
+        // Đọc trực tiếp từ wp_postmeta (bỏ qua cache cũ)
+        $meta_rows = $wpdb->get_results($wpdb->prepare(
+            "SELECT meta_key, meta_value FROM {$wpdb->postmeta} WHERE post_id = %d AND meta_key IN ('_brewista_stock','_brewista_stock_quantity','_brewista_stock_revision')",
+            $pid
+        ), ARRAY_A);
+
+        $by_key = ['_brewista_stock' => [], '_brewista_stock_quantity' => [], '_brewista_stock_revision' => []];
+        foreach ($meta_rows as $mr) {
+            $by_key[$mr['meta_key']][] = (string) $mr['meta_value'];
         }
 
-        // 2. _brewista_stock_quantity phải là chuỗi số nguyên không âm và duy nhất 1 dòng
-        $qty_vals = get_post_meta($pid, '_brewista_stock_quantity', false);
-        $qty_raw  = !empty($qty_vals) ? trim((string) $qty_vals[0]) : '';
-        $qty_val  = preg_match('/^\d+$/', $qty_raw) ? $qty_raw : '50';
-        if (count($qty_vals) !== 1 || $qty_raw !== $qty_val) {
-            delete_post_meta($pid, '_brewista_stock_quantity');
-            add_post_meta($pid, '_brewista_stock_quantity', $qty_val, true);
+        $stock = (count($by_key['_brewista_stock']) === 1 && in_array($by_key['_brewista_stock'][0], ['in', 'out'], true))
+            ? $by_key['_brewista_stock'][0] : 'in';
+        $qty = (count($by_key['_brewista_stock_quantity']) === 1 && preg_match('/\A(?:0|[1-9][0-9]*)\z/', $by_key['_brewista_stock_quantity'][0]))
+            ? $by_key['_brewista_stock_quantity'][0] : '50';
+        $rev = (count($by_key['_brewista_stock_revision']) === 1 && preg_match('/\A(?:0|[1-9][0-9]*)\z/', $by_key['_brewista_stock_revision'][0]))
+            ? $by_key['_brewista_stock_revision'][0] : '0';
+
+        // Nếu là Robusta & Phin Việt đang bị lỗi kho -> đưa về Còn hàng, số lượng 10 theo yêu cầu
+        if ($is_robusta_phin) {
+            $stock = 'in';
+            $qty   = '10';
+            $rev   = '1';
         }
 
-        // 3. _brewista_stock_revision phải là chuỗi số nguyên không âm và duy nhất 1 dòng
-        $rev_vals = get_post_meta($pid, '_brewista_stock_revision', false);
-        $rev_raw  = !empty($rev_vals) ? trim((string) $rev_vals[0]) : '';
-        $rev_val  = preg_match('/^\d+$/', $rev_raw) ? $rev_raw : '0';
-        if (count($rev_vals) !== 1 || $rev_raw !== $rev_val) {
-            delete_post_meta($pid, '_brewista_stock_revision');
-            add_post_meta($pid, '_brewista_stock_revision', $rev_val, true);
+        foreach (['_brewista_stock' => $stock, '_brewista_stock_quantity' => $qty, '_brewista_stock_revision' => $rev] as $mk => $mv) {
+            $wpdb->delete($wpdb->postmeta, ['post_id' => $pid, 'meta_key' => $mk]);
+            $wpdb->insert($wpdb->postmeta, ['post_id' => $pid, 'meta_key' => $mk, 'meta_value' => $mv]);
         }
 
         clean_post_cache($pid);
         wp_cache_delete($pid, 'post_meta');
     }
-    update_option('medbrew_repair_inventory_meta_v1', 1);
+    update_option('medbrew_repair_inventory_meta_v2', 1);
 }, 30);
