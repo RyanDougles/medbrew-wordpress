@@ -919,3 +919,78 @@ add_action('wp_ajax_brewista_owner_reset_menu', function () {
     delete_option('brewista_menu_sections');
     wp_send_json_success(['message' => 'Đã khôi phục thực đơn mặc định!']);
 });
+
+/* ==========================================================================
+   5. OWNER COUPON MANAGEMENT (WOOCOMMERCE SHOP_COUPON)
+   ========================================================================== */
+
+add_action('wp_ajax_brewista_owner_save_coupon', function () {
+    brewista_require_owner();
+
+    $coupon_id = isset($_POST['coupon_id']) ? absint($_POST['coupon_id']) : 0;
+    $input     = [
+        'coupon_id'     => $coupon_id,
+        'code'          => isset($_POST['code']) ? wp_unslash($_POST['code']) : '',
+        'discount_type' => isset($_POST['discount_type']) ? wp_unslash($_POST['discount_type']) : '',
+        'amount'        => isset($_POST['amount']) ? wp_unslash($_POST['amount']) : '',
+        'min_amount'    => isset($_POST['min_amount']) ? wp_unslash($_POST['min_amount']) : '',
+        'expiry_date'   => isset($_POST['expiry_date']) ? wp_unslash($_POST['expiry_date']) : '',
+        'description'   => isset($_POST['description']) ? wp_unslash($_POST['description']) : '',
+    ];
+
+    $saved = brewista_owner_save_coupon_record($input);
+    if (is_wp_error($saved)) {
+        wp_send_json_error(['message' => $saved->get_error_message()], 400);
+    }
+
+    wp_send_json_success([
+        'message' => $coupon_id > 0 ? 'Đã cập nhật mã giảm giá thành công!' : 'Đã tạo mã giảm giá thành công!',
+        'coupon'  => $saved,
+    ]);
+});
+
+add_action('wp_ajax_brewista_owner_toggle_coupon', function () {
+    brewista_require_owner();
+
+    $coupon_id = isset($_POST['coupon_id']) ? absint($_POST['coupon_id']) : 0;
+    if ($coupon_id <= 0 || get_post_type($coupon_id) !== 'shop_coupon') {
+        wp_send_json_error(['message' => 'Mã giảm giá không hợp lệ.'], 400);
+    }
+
+    $current_status = get_post_status($coupon_id);
+    $new_status     = ($current_status === 'publish') ? 'draft' : 'publish';
+
+    $updated = wp_update_post([
+        'ID'          => $coupon_id,
+        'post_status' => $new_status,
+    ], true);
+
+    if (is_wp_error($updated) || !$updated) {
+        wp_send_json_error(['message' => 'Không thể cập nhật trạng thái mã giảm giá.'], 500);
+    }
+
+    brewista_owner_flush_coupon_cache($coupon_id);
+
+    wp_send_json_success([
+        'message' => $new_status === 'publish' ? 'Đã bật lại mã giảm giá!' : 'Đã tạm tắt mã giảm giá!',
+        'status'  => $new_status,
+    ]);
+});
+
+add_action('wp_ajax_brewista_owner_delete_coupon', function () {
+    brewista_require_owner();
+
+    $coupon_id = isset($_POST['coupon_id']) ? absint($_POST['coupon_id']) : 0;
+    if ($coupon_id <= 0 || get_post_type($coupon_id) !== 'shop_coupon') {
+        wp_send_json_error(['message' => 'Mã giảm giá không hợp lệ.'], 400);
+    }
+
+    $deleted = wp_delete_post($coupon_id, true);
+    if (!$deleted) {
+        wp_send_json_error(['message' => 'Không thể xóa mã giảm giá.'], 500);
+    }
+
+    brewista_owner_flush_coupon_cache($coupon_id);
+
+    wp_send_json_success(['message' => 'Đã xóa mã giảm giá.']);
+});

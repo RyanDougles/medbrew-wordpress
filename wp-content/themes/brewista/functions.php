@@ -68,6 +68,7 @@ add_action('wp_head', function () {
 }, 1);
 
 require_once get_template_directory() . '/inc/catalog.php';
+require_once get_template_directory() . '/inc/coupons.php';
 require_once get_template_directory() . '/inc/ajax-handlers.php';
 require_once get_template_directory() . '/inc/owner-studio.php';
 require_once get_template_directory() . '/inc/admin-dashboard.php';

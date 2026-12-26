@@ -41,6 +41,11 @@ function brewista_render_owner_studio() {
         'orderby'        => 'date',
         'order'          => 'DESC',
     ]);
+
+    $coupons = function_exists('brewista_owner_get_coupons') ? brewista_owner_get_coupons() : [];
+    if (!is_array($coupons)) {
+        $coupons = [];
+    }
     ?>
     <div class="owner-studio" id="brewista-owner-studio">
       <div class="owner-tabs" role="tablist" aria-label="Khu vực quản lý chủ quán">
@@ -48,6 +53,7 @@ function brewista_render_owner_studio() {
         <button type="button" id="otab-menu" class="owner-tab" role="tab" aria-selected="false" aria-controls="opanel-menu" tabindex="-1" data-owner-tab="menu">Quản lý Thực đơn (<?php echo (int) $menu_count; ?>)</button>
         <button type="button" id="otab-blog" class="owner-tab" role="tab" aria-selected="false" aria-controls="opanel-blog" tabindex="-1" data-owner-tab="blog">Quản lý Blog (<?php echo count($blog_posts); ?>)</button>
         <button type="button" id="otab-orders" class="owner-tab" role="tab" aria-selected="false" aria-controls="opanel-orders" tabindex="-1" data-owner-tab="orders">Đơn hàng khách đặt (<?php echo count($orders); ?>)</button>
+        <button type="button" id="otab-coupons" class="owner-tab" role="tab" aria-selected="false" aria-controls="opanel-coupons" tabindex="-1" data-owner-tab="coupons">Mã giảm giá (<?php echo count($coupons); ?>)</button>
       </div>
 
       <!-- TAB 1: PRODUCTS & PRICING -->
@@ -469,6 +475,133 @@ function brewista_render_owner_studio() {
                       </td>
                       <td data-label="Cập nhật">
                         <button type="button" class="btn sm js-update-order" data-id="<?php echo (int) $ord['id']; ?>">Cập nhật</button>
+                      </td>
+                    </tr>
+                  <?php endforeach; ?>
+                </tbody>
+              </table>
+            </div>
+          <?php endif; ?>
+        </div>
+      </div>
+
+      <!-- TAB 5: COUPON MANAGER -->
+      <div class="owner-panel" id="opanel-coupons" role="tabpanel" aria-labelledby="otab-coupons" data-owner-panel="coupons" hidden>
+        <div class="owner-card">
+          <h3 id="owner-coupon-form-title">Tạo mã giảm giá mới</h3>
+          <form id="owner-coupon-form" novalidate>
+            <input type="hidden" name="coupon_id" id="oc-id" value="0">
+            <div class="form-grid">
+              <label for="oc-code">
+                <span>Mã giảm giá *</span>
+                <input type="text" name="code" id="oc-code" class="oc-code-input" placeholder="VD: MEDBREW15, CAFE20K" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+              </label>
+              <label for="oc-type">
+                <span>Loại giảm giá *</span>
+                <select name="discount_type" id="oc-type" required>
+                  <option value="percent">Giảm theo phần trăm (%)</option>
+                  <option value="fixed_cart">Giảm số tiền cố định (VNĐ)</option>
+                </select>
+              </label>
+              <label for="oc-amount">
+                <span>Mức giảm *</span>
+                <input type="number" name="amount" id="oc-amount" min="1" step="any" inputmode="decimal" placeholder="10 hoặc 20000" required>
+              </label>
+              <label for="oc-min">
+                <span>Đơn hàng tối thiểu (VNĐ)</span>
+                <input type="number" name="min_amount" id="oc-min" min="0" step="1000" inputmode="numeric" value="0" placeholder="0 (Không giới hạn)">
+              </label>
+              <label for="oc-expiry">
+                <span>Ngày hết hạn</span>
+                <input type="date" name="expiry_date" id="oc-expiry">
+              </label>
+              <label for="oc-desc">
+                <span>Mô tả ngắn</span>
+                <input type="text" name="description" id="oc-desc" placeholder="VD: Giảm 15% cho khách mua hạt rang mộc">
+              </label>
+            </div>
+            <div class="owner-actions">
+              <button type="submit" class="btn" id="oc-submit-btn">Tạo mã giảm giá</button>
+              <button type="button" class="btn light" id="oc-reset-btn" style="display:none">Hủy sửa</button>
+              <span class="form-msg" id="oc-msg" role="status" aria-live="polite"></span>
+            </div>
+          </form>
+        </div>
+
+        <div class="owner-card">
+          <h3>Danh sách mã giảm giá</h3>
+          <?php if (empty($coupons)) : ?>
+            <p class="muted-note">Chưa có mã giảm giá nào. Bạn có thể tạo mã đầu tiên ở biểu mẫu phía trên.</p>
+          <?php else : ?>
+            <div class="owner-table-wrap">
+              <table class="owner-table responsive-table">
+                <thead>
+                  <tr>
+                    <th>Mã giảm giá</th>
+                    <th>Mức giảm</th>
+                    <th>Đơn tối thiểu</th>
+                    <th>Hạn dùng</th>
+                    <th>Lượt dùng</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <?php foreach ($coupons as $cp) :
+                      $cp_id         = isset($cp['id']) ? (int) $cp['id'] : 0;
+                      $cp_code       = isset($cp['code']) ? (string) $cp['code'] : '';
+                      $cp_type       = (isset($cp['discount_type']) && $cp['discount_type'] === 'fixed_cart') ? 'fixed_cart' : 'percent';
+                      $cp_amount     = isset($cp['amount']) ? (float) $cp['amount'] : 0;
+                      $cp_min        = isset($cp['min_amount']) ? (float) $cp['min_amount'] : 0;
+                      $cp_expiry_raw = isset($cp['expiry_date']) ? trim((string) $cp['expiry_date']) : '';
+                      $cp_desc       = isset($cp['description']) ? (string) $cp['description'] : '';
+                      $cp_usage      = isset($cp['usage_count']) ? (int) $cp['usage_count'] : 0;
+                      $cp_status     = (isset($cp['status']) && $cp['status'] === 'draft') ? 'draft' : 'publish';
+                      $is_active     = ($cp_status === 'publish');
+
+                      if ($cp_type === 'percent') {
+                          $amount_display = rtrim(rtrim(number_format($cp_amount, 2, '.', ''), '0'), '.') . '%';
+                      } else {
+                          $amount_display = number_format($cp_amount, 0, ',', '.') . 'đ';
+                      }
+
+                      $min_display = $cp_min > 0 ? number_format($cp_min, 0, ',', '.') . 'đ' : 'Không giới hạn';
+
+                      $expiry_display = 'Không hết hạn';
+                      if ($cp_expiry_raw !== '') {
+                          $dt = DateTime::createFromFormat('Y-m-d', $cp_expiry_raw);
+                          $expiry_display = $dt ? $dt->format('d/m/Y') : $cp_expiry_raw;
+                      }
+                      ?>
+                    <tr data-coupon-row="<?php echo $cp_id; ?>" data-coupon-status="<?php echo esc_attr($cp_status); ?>">
+                      <td data-label="Mã giảm giá">
+                        <div class="coupon-code-cell">
+                          <span class="coupon-code-pill"><?php echo esc_html($cp_code); ?></span>
+                          <?php if ($cp_desc !== '') : ?>
+                            <div class="sub-txt"><?php echo esc_html($cp_desc); ?></div>
+                          <?php endif; ?>
+                        </div>
+                      </td>
+                      <td data-label="Mức giảm"><strong><?php echo esc_html($amount_display); ?></strong></td>
+                      <td data-label="Đơn tối thiểu"><?php echo esc_html($min_display); ?></td>
+                      <td data-label="Hạn dùng"><?php echo esc_html($expiry_display); ?></td>
+                      <td data-label="Lượt dùng"><?php echo esc_html((string) $cp_usage); ?></td>
+                      <td data-label="Trạng thái">
+                        <span class="coupon-status-badge <?php echo $is_active ? 'is-active' : 'is-paused'; ?>"><?php echo esc_html($is_active ? 'Đang hoạt động' : 'Tạm tắt'); ?></span>
+                      </td>
+                      <td class="row-actions" data-label="Thao tác">
+                        <button type="button" class="btn sm light js-edit-coupon"
+                          data-coupon="<?php echo esc_attr(wp_json_encode([
+                              'id'            => $cp_id,
+                              'code'          => $cp_code,
+                              'discount_type' => $cp_type,
+                              'amount'        => $cp_amount,
+                              'min_amount'    => $cp_min,
+                              'expiry_date'   => $cp_expiry_raw,
+                              'description'   => $cp_desc,
+                          ])); ?>">Sửa</button>
+                        <button type="button" class="btn sm light js-toggle-coupon" data-id="<?php echo $cp_id; ?>"><?php echo esc_html($is_active ? 'Tạm tắt' : 'Bật lại'); ?></button>
+                        <button type="button" class="btn sm danger js-delete-coupon" data-id="<?php echo $cp_id; ?>">Xóa</button>
                       </td>
                     </tr>
                   <?php endforeach; ?>

@@ -565,6 +565,15 @@
       if (!msg && input.id === 'om-price' && num <= 0) {
         msg = 'Giá bán phải lớn hơn 0.';
       }
+      if (!msg && input.id === 'oc-amount') {
+        var cTypeEl = d.getElementById('oc-type');
+        var cType = cTypeEl ? cTypeEl.value : 'percent';
+        if (num <= 0) {
+          msg = 'Mức giảm phải lớn hơn 0.';
+        } else if (cType === 'percent' && num > 100) {
+          msg = 'Giảm theo phần trăm không được vượt quá 100%.';
+        }
+      }
     }
 
     input.setAttribute('aria-invalid', msg ? 'true' : 'false');
@@ -1722,7 +1731,7 @@
       try { sessionStorage.setItem('brewista_owner_tab', key); } catch (e) {}
     }
 
-    var hashMatch = (window.location.hash || '').match(/owner-tab=(products|menu|blog|orders)/);
+    var hashMatch = (window.location.hash || '').match(/owner-tab=(products|menu|blog|orders|coupons)/);
     var savedTab = '';
     try { savedTab = sessionStorage.getItem('brewista_owner_tab') || ''; } catch (e) {}
     if (hashMatch && hashMatch[1]) {
@@ -2092,6 +2101,80 @@
       }
     }
 
+    var cForm = d.getElementById('owner-coupon-form');
+    var cReset = d.getElementById('oc-reset-btn');
+    var cCodeInput = d.getElementById('oc-code');
+    var cTypeInput = d.getElementById('oc-type');
+    var cAmountInput = d.getElementById('oc-amount');
+    function resetCouponForm() {
+      if (!cForm) return;
+      cForm.reset();
+      clearFormErrors(cForm);
+      setMsg(d.getElementById('oc-msg'), '', true);
+      var cid = d.getElementById('oc-id');
+      if (cid) cid.value = '0';
+      var cmin = d.getElementById('oc-min');
+      if (cmin) cmin.value = '0';
+      var ctitle = d.getElementById('owner-coupon-form-title');
+      if (ctitle) ctitle.textContent = 'Tạo mã giảm giá mới';
+      var cbtn = d.getElementById('oc-submit-btn');
+      if (cbtn) cbtn.textContent = 'Tạo mã giảm giá';
+      if (cReset) cReset.style.display = 'none';
+    }
+    bindBlurValidation(cForm);
+    if (cCodeInput) {
+      cCodeInput.addEventListener('input', function () {
+        var pos = cCodeInput.selectionStart;
+        var upper = (cCodeInput.value || '').toUpperCase();
+        if (cCodeInput.value !== upper) {
+          cCodeInput.value = upper;
+          if (typeof pos === 'number') {
+            try { cCodeInput.setSelectionRange(pos, pos); } catch (err) {}
+          }
+        }
+      });
+    }
+    if (cTypeInput && cAmountInput) {
+      cTypeInput.addEventListener('change', function () {
+        if ((cAmountInput.value || '').trim() !== '') validateField(cAmountInput);
+      });
+    }
+    if (cForm) {
+      cForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var msg = d.getElementById('oc-msg');
+        if (cCodeInput) cCodeInput.value = (cCodeInput.value || '').trim().toUpperCase();
+        if (!validateForm(cForm)) {
+          setMsg(msg, 'Vui lòng kiểm tra lại thông tin mã giảm giá.', false);
+          return;
+        }
+        setMsg(msg, '', true);
+        var btn = d.getElementById('oc-submit-btn');
+        setBtnLoading(btn, true, 'Đang lưu...');
+        postAjax('brewista_owner_save_coupon', new FormData(cForm))
+          .then(function (res) {
+            if (res.success) {
+              var okText = (res.data && res.data.message) || 'Đã lưu mã giảm giá!';
+              setMsg(msg, okText, true);
+              showToast(okText, 'success');
+              window.location.reload();
+            } else {
+              setBtnLoading(btn, false);
+              var err = (res.data && res.data.message) || 'Không thể lưu mã giảm giá.';
+              setMsg(msg, err, false);
+              showToast(err, 'error');
+            }
+          })
+          .catch(function () {
+            setBtnLoading(btn, false);
+            setMsg(msg, 'Lỗi kết nối. Vui lòng thử lại.', false);
+          });
+      });
+      if (cReset) {
+        cReset.addEventListener('click', resetCouponForm);
+      }
+    }
+
     studio.addEventListener('click', function (e) {
       var ordFilterBtn = e.target.closest('[data-owner-order-filter]');
       if (ordFilterBtn) {
@@ -2352,6 +2435,90 @@
           .catch(function () {
             setBtnLoading(delM, false);
             showToast('Lỗi kết nối khi xóa món.', 'error');
+          });
+      }
+
+      var editC = e.target.closest('.js-edit-coupon');
+      if (editC && cForm) {
+        try {
+          var cData = JSON.parse(editC.getAttribute('data-coupon') || '{}');
+          clearFormErrors(cForm);
+          setMsg(d.getElementById('oc-msg'), '', true);
+          d.getElementById('oc-id').value = cData.id || 0;
+          d.getElementById('oc-code').value = (cData.code || '').toUpperCase();
+          d.getElementById('oc-type').value = cData.discount_type === 'fixed_cart' ? 'fixed_cart' : 'percent';
+          d.getElementById('oc-amount').value = cData.amount || '';
+          d.getElementById('oc-min').value = typeof cData.min_amount !== 'undefined' && cData.min_amount !== '' ? cData.min_amount : '0';
+          d.getElementById('oc-expiry').value = cData.expiry_date || '';
+          d.getElementById('oc-desc').value = cData.description || '';
+          d.getElementById('owner-coupon-form-title').textContent = 'Chỉnh sửa mã giảm giá: ' + (cData.code || '');
+          var cSubmitBtn = d.getElementById('oc-submit-btn');
+          if (cSubmitBtn) cSubmitBtn.textContent = 'Lưu thay đổi';
+          if (cReset) cReset.style.display = 'inline-flex';
+          cForm.scrollIntoView({ behavior: REDUCED_MOTION ? 'auto' : 'smooth', block: 'center' });
+        } catch (err) {}
+      }
+
+      var toggleC = e.target.closest('.js-toggle-coupon');
+      if (toggleC) {
+        var cRow = toggleC.closest('tr');
+        var fdTog = new FormData();
+        fdTog.append('coupon_id', toggleC.getAttribute('data-id'));
+        setBtnLoading(toggleC, true, 'Đang cập nhật...');
+        postAjax('brewista_owner_toggle_coupon', fdTog)
+          .then(function (res) {
+            if (res.success) {
+              var badge = cRow ? cRow.querySelector('.coupon-status-badge') : null;
+              var nextActive = res.data && typeof res.data.status === 'string'
+                ? res.data.status === 'publish'
+                : !(badge && badge.classList.contains('is-active'));
+              if (cRow) cRow.setAttribute('data-coupon-status', nextActive ? 'publish' : 'draft');
+              if (badge) {
+                badge.classList.toggle('is-active', nextActive);
+                badge.classList.toggle('is-paused', !nextActive);
+                badge.textContent = nextActive ? 'Đang hoạt động' : 'Tạm tắt';
+              }
+              toggleC.setAttribute('data-orig-text', nextActive ? 'Tạm tắt' : 'Bật lại');
+              setBtnLoading(toggleC, false);
+              showToast((res.data && res.data.message) || (nextActive ? 'Đã bật lại mã giảm giá.' : 'Đã tạm tắt mã giảm giá.'), 'success');
+            } else {
+              setBtnLoading(toggleC, false);
+              showToast((res.data && res.data.message) || 'Không thể cập nhật trạng thái mã giảm giá.', 'error');
+            }
+          })
+          .catch(function () {
+            setBtnLoading(toggleC, false);
+            showToast('Lỗi kết nối khi cập nhật mã giảm giá.', 'error');
+          });
+      }
+
+      var delC = e.target.closest('.js-delete-coupon');
+      if (delC && window.confirm('Bạn có chắc muốn xóa mã giảm giá này?')) {
+        var delCouponId = delC.getAttribute('data-id');
+        var fdDelC = new FormData();
+        fdDelC.append('coupon_id', delCouponId);
+        setBtnLoading(delC, true, 'Đang xóa...');
+        postAjax('brewista_owner_delete_coupon', fdDelC)
+          .then(function (res) {
+            if (res.success) {
+              var delRow = delC.closest('tr');
+              if (delRow) delRow.remove();
+              var curEditId = d.getElementById('oc-id');
+              if (curEditId && String(curEditId.value) === String(delCouponId)) resetCouponForm();
+              var cTabBtn = d.getElementById('otab-coupons');
+              if (cTabBtn) {
+                var remaining = studio.querySelectorAll('tr[data-coupon-row]').length;
+                cTabBtn.textContent = 'Mã giảm giá (' + remaining + ')';
+              }
+              showToast((res.data && res.data.message) || 'Đã xóa mã giảm giá.', 'success');
+            } else {
+              setBtnLoading(delC, false);
+              showToast((res.data && res.data.message) || 'Không thể xóa mã giảm giá.', 'error');
+            }
+          })
+          .catch(function () {
+            setBtnLoading(delC, false);
+            showToast('Lỗi kết nối khi xóa mã giảm giá.', 'error');
           });
       }
     });
