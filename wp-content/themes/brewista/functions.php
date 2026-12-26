@@ -439,3 +439,57 @@ add_action('init', function () {
     }
     update_option('medbrew_seed_3_artisan_bags_v2', 1);
 }, 25);
+
+
+/**
+ * Chuẩn hóa dữ liệu kho cho toàn bộ sản phẩm brewista_product (sửa lỗi _brewista_stock sai giá trị/trùng dòng).
+ */
+add_action('init', function () {
+    if (get_option('medbrew_repair_inventory_meta_v1')) {
+        return;
+    }
+    if (!post_type_exists('brewista_product')) {
+        return;
+    }
+    $all_products = get_posts([
+        'post_type'      => 'brewista_product',
+        'post_status'    => 'any',
+        'posts_per_page' => -1,
+        'fields'         => 'ids',
+    ]);
+    foreach ($all_products as $pid) {
+        $pid = (int) $pid;
+
+        // 1. _brewista_stock chỉ được phép là 'in' hoặc 'out' và chỉ có 1 dòng meta
+        $stock_vals = get_post_meta($pid, '_brewista_stock', false);
+        $stock_val  = (!empty($stock_vals) && in_array((string) $stock_vals[0], ['in', 'out'], true))
+            ? (string) $stock_vals[0]
+            : 'in';
+        if (count($stock_vals) !== 1 || (string) $stock_vals[0] !== $stock_val) {
+            delete_post_meta($pid, '_brewista_stock');
+            add_post_meta($pid, '_brewista_stock', $stock_val, true);
+        }
+
+        // 2. _brewista_stock_quantity phải là chuỗi số nguyên không âm và duy nhất 1 dòng
+        $qty_vals = get_post_meta($pid, '_brewista_stock_quantity', false);
+        $qty_raw  = !empty($qty_vals) ? trim((string) $qty_vals[0]) : '';
+        $qty_val  = preg_match('/^\d+$/', $qty_raw) ? $qty_raw : '50';
+        if (count($qty_vals) !== 1 || $qty_raw !== $qty_val) {
+            delete_post_meta($pid, '_brewista_stock_quantity');
+            add_post_meta($pid, '_brewista_stock_quantity', $qty_val, true);
+        }
+
+        // 3. _brewista_stock_revision phải là chuỗi số nguyên không âm và duy nhất 1 dòng
+        $rev_vals = get_post_meta($pid, '_brewista_stock_revision', false);
+        $rev_raw  = !empty($rev_vals) ? trim((string) $rev_vals[0]) : '';
+        $rev_val  = preg_match('/^\d+$/', $rev_raw) ? $rev_raw : '0';
+        if (count($rev_vals) !== 1 || $rev_raw !== $rev_val) {
+            delete_post_meta($pid, '_brewista_stock_revision');
+            add_post_meta($pid, '_brewista_stock_revision', $rev_val, true);
+        }
+
+        clean_post_cache($pid);
+        wp_cache_delete($pid, 'post_meta');
+    }
+    update_option('medbrew_repair_inventory_meta_v1', 1);
+}, 30);
